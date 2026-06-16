@@ -209,7 +209,7 @@
         }
     }
 
-    function buildUI() {
+    function buildUI(initialMagnets = []) {
         injectStyle();
 
         // Floating button
@@ -236,7 +236,7 @@
         `;
         document.body.appendChild(panel);
 
-        let magnets = [];
+        let magnets = initialMagnets;
         const listEl = panel.querySelector('.mc-list');
 
         function refreshList() {
@@ -247,6 +247,11 @@
                     `<div style="margin-bottom:4px;"><b>${i + 1}.</b> ${m}</div>`
                 ).join('');
             }
+        }
+
+        // Initialize list with auto-scanned magnets
+        if (magnets.length > 0) {
+            refreshList();
         }
 
         // Events
@@ -295,10 +300,18 @@
         }
     }
 
-    // Init
+    // Init - auto-scan on load, only show UI if magnets found
+    function init() {
+        const magnets = scanMagnets();
+        if (magnets.length === 0) {
+            return; // No magnets found, don't show UI
+        }
+        buildUI(magnets);
+    }
+
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
-        buildUI();
+        init();
     } else {
-        document.addEventListener('DOMContentLoaded', buildUI);
+        document.addEventListener('DOMContentLoaded', init);
     }
 })();
